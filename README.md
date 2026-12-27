@@ -12,7 +12,8 @@ Open `index.html` rechtstreeks in een moderne browser. Voor lokaal serveren kan 
 - `leren.html` — leerpagina met lessen, begrippen, opdrachten en oefentoetsen voor negen vakken
 - `styles.css` — ontwerp, responsive layouts en toegankelijkheidsinstellingen
 - `main.js` — planner, dagelijkse tip en mobiele navigatie
-- `learn.js` — bediening van niveau-, klas- en vakkeuze en de oefeningen
+- `learn.js` — bediening van niveau-, klas-, vak-, methode- en onderwerpkeuze
+- `method-library.js` — voorbeeldlijst met schoolmethodes per vak
 - `assets/` — plek voor toekomstige lokale media
 
 Alle lesstof is eigen SlimStart-inhoud. De site werkt lokaal in een browser en gebruikt geen betaalde diensten.
