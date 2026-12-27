@@ -18,7 +18,8 @@ const levelSelect = document.querySelector('#level-select');
 const classSelect = document.querySelector('#class-select');
 const subjectSelect = document.querySelector('#subject-select');
 const methodSelect = document.querySelector('#method-select');
-const topicSelect = document.querySelector('#topic-select');
+const chapterSelect = document.querySelector('#chapter-select');
+const sectionSelect = document.querySelector('#section-select');
 const lessonTitle = document.querySelector('#lesson-title');
 const lessonKicker = document.querySelector('#lesson-kicker');
 const lessonCount = document.querySelector('#lesson-count');
@@ -46,14 +47,20 @@ function updateMethods() {
   addOptions(methodSelect, methods.map((name, index) => ({ id: String(index), name })));
   const saved = readPreferences();
   if (saved.subject === subjectSelect.value && methods.includes(saved.method)) methodSelect.value = String(methods.indexOf(saved.method));
-  updateTopics();
+  updateChapters();
 }
 
-function updateTopics() {
+function updateChapters() {
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
-  addOptions(topicSelect, subject.units.map((item, index) => ({ id: String(index), name: `${index + 1}. ${item.title}` })));
+  addOptions(chapterSelect, subject.units.map((item, index) => ({ id: String(index), name: `Hoofdstuk ${index + 1} · ${item.title}` })));
+  addOptions(sectionSelect, [
+    { id: 'words', name: 'Begrippenlijst' },
+    { id: 'reading', name: 'Uitleg en opdracht' },
+    { id: 'quiz', name: 'Oefentoets' }
+  ]);
   const saved = readPreferences();
-  if (saved.subject === subjectSelect.value && Number(saved.topic) < subject.units.length) topicSelect.value = saved.topic;
+  if (saved.subject === subjectSelect.value && Number(saved.chapter) < subject.units.length) chapterSelect.value = saved.chapter;
+  if (saved.subject === subjectSelect.value && ['words', 'reading', 'quiz'].includes(saved.section)) sectionSelect.value = saved.section;
   renderLesson();
 }
 
@@ -67,7 +74,8 @@ function savePreferences() {
     schoolClass: classSelect.value,
     subject: subjectSelect.value,
     method: methodSelect.options[methodSelect.selectedIndex]?.textContent,
-    topic: topicSelect.value
+    chapter: chapterSelect.value,
+    section: sectionSelect.value
   }));
 }
 
@@ -75,13 +83,13 @@ function renderLesson() {
   const level = library.levels.find((item) => item.id === levelSelect.value);
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
   const schoolClass = Number(classSelect.value);
-  const unitIndex = Number(topicSelect.value || 0);
+  const unitIndex = Number(chapterSelect.value || 0);
   unit = subject.units[unitIndex];
   wordIndex = 0;
   quizIndex = 0;
   lessonKicker.textContent = `${level.name} · klas ${schoolClass} · ${subject.name} · ${methodSelect.options[methodSelect.selectedIndex]?.textContent || ''}`;
   lessonTitle.textContent = unit.title;
-  lessonCount.textContent = `Onderwerp ${unitIndex + 1} van ${subject.units.length}`;
+  lessonCount.textContent = `SlimStart-onderwerp ${unitIndex + 1} van ${subject.units.length}`;
   document.querySelector('#reading-text').textContent = unit.text;
   document.querySelector('#reading-question').textContent = unit.question;
   document.querySelector('#reading-answer').textContent = unit.answer;
@@ -89,6 +97,16 @@ function renderLesson() {
   document.querySelector('#reveal-reading').textContent = 'Toon voorbeeldantwoord';
   showWord();
   showQuestion();
+  activatePanel(sectionSelect.value || 'words');
+}
+
+function activatePanel(panelName) {
+  document.querySelectorAll('.lesson-tab').forEach((tab) => {
+    const active = tab.dataset.panel === panelName;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('.lesson-panel').forEach((panel) => { panel.hidden = panel.id !== `panel-${panelName}`; });
 }
 
 function showWord() {
@@ -133,13 +151,15 @@ updateClasses();
 if (savedRoute.schoolClass && Number(savedRoute.schoolClass) <= Number(classSelect.options.length)) classSelect.value = savedRoute.schoolClass;
 if (savedRoute.subject && library.subjects.some((item) => item.id === savedRoute.subject)) subjectSelect.value = savedRoute.subject;
 updateMethods();
-if (savedRoute.topic && Number(savedRoute.topic) < topicSelect.options.length) topicSelect.value = savedRoute.topic;
+if (savedRoute.chapter && Number(savedRoute.chapter) < chapterSelect.options.length) chapterSelect.value = savedRoute.chapter;
+if (savedRoute.section && ['words', 'reading', 'quiz'].includes(savedRoute.section)) sectionSelect.value = savedRoute.section;
 renderLesson();
 levelSelect.addEventListener('change', () => { updateClasses(); savePreferences(); });
 classSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
 subjectSelect.addEventListener('change', () => { updateMethods(); savePreferences(); });
 methodSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
-topicSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
+chapterSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
+sectionSelect.addEventListener('change', () => { activatePanel(sectionSelect.value); savePreferences(); });
 document.querySelector('#reveal-word').addEventListener('click', (event) => {
   const answer = document.querySelector('#word-answer');
   answer.hidden = !answer.hidden;
@@ -153,6 +173,7 @@ document.querySelector('#reveal-reading').addEventListener('click', (event) => {
 });
 document.querySelector('#next-question').addEventListener('click', () => { quizIndex += 1; showQuestion(); });
 document.querySelectorAll('.lesson-tab').forEach((tab) => tab.addEventListener('click', () => {
-  document.querySelectorAll('.lesson-tab').forEach((item) => { item.classList.toggle('is-active', item === tab); item.setAttribute('aria-selected', String(item === tab)); });
-  document.querySelectorAll('.lesson-panel').forEach((panel) => { panel.hidden = panel.id !== `panel-${tab.dataset.panel}`; });
+  sectionSelect.value = tab.dataset.panel;
+  activatePanel(tab.dataset.panel);
+  savePreferences();
 }));
