@@ -21,15 +21,16 @@
   <main id="main">
     <section class="learn-hero library-hero"><div><p class="eyebrow"><span class="status-dot"></span> SlimStart leerplek</p><h1>Kies je vak.<br><em>Begin met oefenen.</em></h1><p>Er staan lessen klaar voor negen vakken. Kies je niveau en klas om te beginnen.</p></div><div class="learn-hero-art" aria-hidden="true"><span>Jouw stof.<br>Jouw tempo.</span><b>✳</b><i></i></div></section>
     <section class="library-shell" aria-label="Kies een les">
-      <div class="library-intro"><span class="library-step">01</span><div><h2>Stel je les in</h2><p>Kies eerst je vak en methode. Daarna kies je een onderwerp om mee te oefenen.</p></div></div>
+      <div class="library-intro"><span class="library-step">01</span><div><h2>Stel je les in</h2><p>Kies je vak, methode en hoofdstuk. Daarna kies je een manier om te oefenen.</p></div></div>
       <div class="library-controls">
         <label>Mijn niveau<select id="level-select"></select></label>
         <label>Klas<select id="class-select"></select></label>
         <label>Vak<select id="subject-select"></select></label>
         <label>Methode<select id="method-select"></select></label>
-        <label class="topic-control">Onderwerp<select id="topic-select"></select></label>
+        <label>Hoofdstuk<select id="chapter-select"></select></label>
+        <label>Leeronderdeel<select id="section-select"></select></label>
       </div>
-      <p class="library-note">Methodekeuze helpt je de juiste route te kiezen. De oefenstof op SlimStart is zelf geschreven en komt niet letterlijk uit je boek. Titels en edities kunnen per school verschillen.</p>
+      <p class="library-note">De methodekeuze onthoudt welk boek je gebruikt. De hoofdstukken, woorden en oefeningen zijn eigen SlimStart-inhoud en volgen niet de inhoudsopgave van dat boek.</p>
       <div class="lesson-heading"><div><p class="eyebrow" id="lesson-kicker"></p><h2 id="lesson-title"></h2></div><span class="lesson-count" id="lesson-count"></span></div>
       <div class="lesson-tabs" role="tablist" aria-label="Manier van oefenen"><button type="button" class="lesson-tab is-active" data-panel="words" role="tab" aria-selected="true">Begrippen</button><button type="button" class="lesson-tab" data-panel="reading" role="tab" aria-selected="false">Lezen & opdracht</button><button type="button" class="lesson-tab" data-panel="quiz" role="tab" aria-selected="false">Oefentoets</button></div>
       <section class="lesson-panel" id="panel-words" role="tabpanel"><p class="eyebrow">Kaart <span id="word-number"></span></p><article class="library-flashcard"><p id="word-prompt"></p><p id="word-answer" hidden></p></article><div class="library-actions"><button class="button button-dark" id="reveal-word" type="button">Toon betekenis</button><button class="profile-save" id="next-word" type="button">Volgend begrip →</button></div></section>
