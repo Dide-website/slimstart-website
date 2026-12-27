@@ -12,7 +12,7 @@ Open `index.html` rechtstreeks in een moderne browser. Voor lokaal serveren kan 
 - `leren.html` — leerpagina met lessen, begrippen, opdrachten en oefentoetsen voor negen vakken
 - `styles.css` — ontwerp, responsive layouts en toegankelijkheidsinstellingen
 - `main.js` — planner, dagelijkse tip en mobiele navigatie
-- `learn.js` — bediening van niveau-, klas-, vak-, methode- en onderwerpkeuze
+- `learn.js` — bediening van niveau-, klas-, vak-, methode-, hoofdstuk- en oefenvormkeuze
 - `method-library.js` — voorbeeldlijst met schoolmethodes per vak
 - `assets/` — plek voor toekomstige lokale media
 
