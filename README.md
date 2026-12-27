@@ -9,12 +9,12 @@ Open `index.html` rechtstreeks in een moderne browser. Voor lokaal serveren kan 
 ## Structuur
 
 - `index.html` — semantische pagina-inhoud
-- `leren.html` — eigen leerplek met kaartensets en oefenen
+- `leren.html` — leerpagina met lessen, begrippen, opdrachten en oefentoetsen voor negen vakken
 - `styles.css` — ontwerp, responsive layouts en toegankelijkheidsinstellingen
 - `main.js` — planner, dagelijkse tip en mobiele navigatie
-- `learn.js` — kaartensets maken en oefenen
+- `learn.js` — bediening van niveau-, klas- en vakkeuze en de oefeningen
 - `assets/` — plek voor toekomstige lokale media
 
-Je leerkaartjes worden lokaal in de browser opgeslagen. Gebruik je een ander apparaat, dan zijn die kaartjes daar niet automatisch beschikbaar.
+Alle lesstof is eigen SlimStart-inhoud. De site werkt lokaal in een browser en gebruikt geen betaalde diensten.
 
 
