@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="Maak je eigen woord- en oefenkaarten en leer in SlimStart.">
+  <title>Mijn leerplek — SlimStart</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="learn.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ga naar de inhoud</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="SlimStart, naar de startpagina"><span class="brand-mark" aria-hidden="true">S</span><span>slimstart<span class="brand-dot">.</span></span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu openen"><span></span><span></span></button>
+    <nav id="primary-nav" class="primary-nav" aria-label="Hoofdnavigatie">
+      <a href="index.html#planner">De planner</a><a href="index.html#tips">Tips</a><a href="leren.html" aria-current="page">Leren</a><a class="nav-cta" href="index.html">Terug naar start <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="learn-hero">
+      <div><p class="eyebrow"><span class="status-dot"></span> Jouw eigen leerplek</p><h1>Leer hier.<br><em>In je eigen woorden.</em></h1><p>Maak kaartjes met je eigen aantekeningen, begrippen of vragen. Oefen ze daarna één voor één in SlimStart.</p></div>
+      <div class="learn-hero-art" aria-hidden="true"><span>Jouw stof.<br>Jouw tempo.</span><b>✳</b><i></i></div>
+    </section>
+    <section class="learn-workspace section-wrap" aria-label="Kaartjes maken en oefenen">
+      <div class="learn-builder">
+        <div class="learn-panel-heading"><div><p class="eyebrow">Jouw eigen lesstof</p><h2>Maak een set</h2></div><span class="planner-badge">OP DIT APPARAAT</span></div>
+        <form class="deck-create-form" id="deck-form">
+          <label for="deck-name">Naam van je set</label>
+          <div class="deck-create-row"><input id="deck-name" name="name" type="text" maxlength="60" placeholder="Bijvoorbeeld: Biologie — cellen" required><button class="profile-save" type="submit">Maak set +</button></div>
+        </form>
+        <div class="deck-list-heading"><h3>Mijn sets</h3><span id="deck-count">0 sets</span></div>
+        <ul class="deck-list" id="deck-list" aria-label="Mijn leerkaartensets"></ul>
+        <p class="learn-empty" id="deck-empty">Je hebt nog geen set. Maak hierboven je eerste set.</p>
+        <form class="card-create-form" id="card-form" hidden>
+          <div class="deck-list-heading"><h3>Kaartje toevoegen</h3><span id="active-set-label"></span></div>
+          <label for="card-prompt">Woord of vraag</label>
+          <input id="card-prompt" name="prompt" type="text" maxlength="180" placeholder="Bijvoorbeeld: Wat is een cel?" required>
+          <label for="card-answer">Antwoord of uitleg</label>
+          <textarea id="card-answer" name="answer" rows="4" maxlength="800" placeholder="Schrijf het antwoord in je eigen woorden." required></textarea>
+          <button class="button button-dark" type="submit">Bewaar kaartje <span aria-hidden="true">+</span></button>
+          <p class="learn-note" id="learn-note" aria-live="polite">Je kaartjes blijven in deze browser bewaard.</p>
+        </form>
+      </div>
+      <section class="learn-practice" aria-labelledby="practice-title">
+        <div class="learn-panel-heading"><div><p class="eyebrow">Kaart voor kaart</p><h2 id="practice-title">Oefenen</h2></div><span class="practice-mark" aria-hidden="true">✳</span></div>
+        <div class="practice-empty" id="practice-empty"><div class="practice-empty-icon" aria-hidden="true">?</div><h3>Klaar om te oefenen?</h3><p>Maak een set en voeg je eerste kaartje toe. Daarna kun je jezelf overhoren.</p></div>
+        <div class="practice-session" id="practice-session" hidden>
+          <div class="practice-session-top"><strong id="study-deck-title"></strong><span id="study-progress"></span></div>
+          <article class="study-card" aria-live="polite"><p class="eyebrow">Vraag</p><h3 id="study-prompt"></h3><div class="study-answer" id="study-answer" hidden><p class="eyebrow">Antwoord</p><p id="study-answer-text"></p></div></article>
+          <button class="button button-dark show-answer" id="show-answer" type="button">Laat antwoord zien <span aria-hidden="true">↓</span></button>
+          <div class="rate-actions" id="rate-actions" hidden><p>Hoe ging het?</p><button class="profile-save" id="mark-again" type="button">Nog oefenen</button><button class="button button-dark" id="mark-known" type="button">Ik wist het <span aria-hidden="true">✓</span></button></div>
+          <div class="session-summary" id="session-summary" hidden><h3>Goed gewerkt!</h3><p id="session-result"></p><button class="profile-save" id="restart-missed" type="button" hidden>Oefen lastige kaartjes opnieuw</button></div>
+        </div>
+        <button class="remove-active-deck" id="delete-active-deck" type="button" hidden>Verwijder deze set</button>
+        <p class="learn-storage-note">Je leerkaarten worden alleen in deze browser bewaard. Gebruik je een ander apparaat of wis je de browsergegevens, dan zie je ze daar niet.</p>
+      </section>
+    </section>
+    <section class="learn-help"><div><p class="eyebrow">Tip</p><h2>Maak het<br><em>klein en duidelijk.</em></h2></div><p>Zet één begrip of vraag op een kaartje en schrijf het antwoord in je eigen woorden. Maak je set bijvoorbeeld met je lesboek of aantekeningen erbij.</p></section>
+  </main>
+  <footer class="site-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">S</span><span>slimstart<span class="brand-dot">.</span></span></a><span>Een beetje meer overzicht voor school.</span><div class="footer-links"><a href="index.html#planner">Planner</a><a href="index.html#tips">Tips</a><a href="leren.html">Leren</a></div><span class="copyright">© <span id="year">2026</span> SlimStart</span></footer>
+</body>
+</html>
