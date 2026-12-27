@@ -15,7 +15,7 @@
     <a class="brand" href="#top" aria-label="SlimStart, naar boven"><span class="brand-mark" aria-hidden="true">S</span><span>slimstart<span class="brand-dot">.</span></span></a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu openen"><span></span><span></span></button>
     <nav id="primary-nav" class="primary-nav" aria-label="Hoofdnavigatie">
-      <a href="#hoe-werkt-het">Hoe werkt het?</a><a href="#planner">De planner</a><a href="#tips">Tips</a><a class="nav-cta" href="#weekplanner">Maak je weekplan <span aria-hidden="true">↘</span></a>
+      <a href="#hoe-werkt-het">Hoe werkt het?</a><a href="#planner">De planner</a><a href="#tips">Tips</a><a href="leren.html">Leren</a><a class="nav-cta" href="#weekplanner">Maak je weekplan <span aria-hidden="true">↘</span></a>
     </nav>
   </header>
   <main id="main">
@@ -36,23 +36,7 @@
       <div class="section-heading"><div><p class="eyebrow">Jouw week in beeld</p><h2>Begin met<br><em>één ding.</em></h2></div><p>Je hoeft niet alles tegelijk te doen. Zet je taken op een rij en begin met de eerstvolgende.</p></div>
       <div class="week-planner" id="weekplanner">
         <div class="planner-heading"><div><h3>Mijn weekplan</h3><p>Voeg je huiswerk of toets toe. Je kunt taken afvinken als ze klaar zijn.</p></div><span class="planner-badge">JOUW PLANNER</span></div>
-        <div class="jojo-intro">
-          <div><p class="eyebrow">Leren met JoJoschool</p><p>Op JoJoschool vind je uitlegvideo’s, samenvattingen, oefenopgaven en oefentoetsen. Je kiest daar je vak en lesboek, zodat de lesstof bij jouw hoofdstukken past.</p></div>
-          <a class="button button-dark" href="https://leren.jojoschool.nl/courses" id="jojo-button" target="_blank" rel="noopener noreferrer">Bekijk boeken op JoJoschool <span aria-hidden="true">↗</span></a>
-        </div>
-        <form class="school-profile" id="school-form">
-          <div class="profile-heading"><h4>Mijn schoolkeuzes</h4><p>Bewaar je klas en niveau. Voeg daarna al je vakken toe.</p></div>
-          <div class="profile-fields">
-            <label>Klas<select id="school-class" name="class" required><option value="">Kies klas</option><option>Klas 1</option><option>Klas 2</option><option>Klas 3</option><option>Klas 4</option><option>Klas 5</option><option>Klas 6</option></select></label>
-            <label>Niveau<select id="school-level" name="level" required><option value="">Kies niveau</option><option>vmbo basis</option><option>vmbo kader</option><option>vmbo gemengd</option><option>vmbo theoretisch</option><option>havo</option><option>vwo</option></select></label>
-            <label>Vak<select id="school-subject" name="subject"><option value="">Kies een vak</option><option>Aardrijkskunde</option><option>Arabisch</option><option>Bedrijfseconomie</option><option>Biologie</option><option>Brain skills</option><option>Chinees</option><option>Duits</option><option>Economie</option><option>Engels</option><option>Frans</option><option>Fries</option><option>Geschiedenis</option><option>Grieks</option><option>Italiaans</option><option>Japans</option><option>Latijn</option><option>Maatschappijkunde</option><option>Maatschappijwetenschappen</option><option>Maatschappijleer</option><option>NaSk</option><option>NaSk1</option><option>NaSk2</option><option>Natuurkunde</option><option>Nederlands</option><option>Plannen en organiseren</option><option>Portugees</option><option>Russisch</option><option>Scheikunde</option><option>Spaans</option><option>Turks</option><option>Wiskunde</option><option>Wiskunde A</option><option>Wiskunde B</option></select></label>
-            <button class="profile-save add-subject" id="add-subject" type="button">Voeg vak toe +</button>
-          </div>
-          <p class="jojo-limit-note">Voor elk vak kun je de boekenpagina openen. Kies daar je klas, niveau en methode. SlimStart kan je JoJoschool-account niet zelf aanpassen.</p>
-          <ul class="subject-list" id="selected-subjects" aria-label="Mijn gekozen vakken"></ul>
-          <p class="empty-subjects" id="empty-subjects">Je hebt nog geen vak toegevoegd.</p>
-          <div class="profile-actions"><button class="profile-save" type="submit">Bewaar klas en niveau</button><span id="profile-note" aria-live="polite">Je vakken en schoolkeuzes worden op dit apparaat bewaard.</span></div>
-        </form>
+        <div class="planner-learning-link"><div><p class="eyebrow">Zin om te leren?</p><p>Oefen je eigen woorden en onderwerpen in je SlimStart-leerplek.</p></div><a class="button button-dark" href="leren.html">Open mijn leerplek <span aria-hidden="true">↗</span></a></div>
         <form class="planner-form" id="task-form">
           <label class="task-field">Wat moet je doen?<input id="task-title" name="title" type="text" placeholder="Bijvoorbeeld: Engels leren" maxlength="80" required></label>
           <label class="date-field">Welke dag?<input id="task-date" name="date" type="date" required></label>
@@ -87,7 +71,7 @@
     <section class="about section-wrap"><div class="about-number">Kleine<br>stappen</div><div class="about-content"><p class="eyebrow">Tip voor vandaag</p><h2>Je hoeft niet<br>alles <em>nu te doen.</em></h2><div class="about-bottom"><p>Kies één klein klusje. Bijvoorbeeld: lees twee bladzijdes of maak drie sommen. Als je klaar bent, kijk je wat je daarna wilt doen.</p><a class="text-link" href="#planner">Terug naar de planner <span aria-hidden="true">→</span></a></div></div></section>
     <section class="contact" id="contact"><div><p class="eyebrow">Heb je een idee voor SlimStart?</p><h2>Vertel het<br><em>ons.</em></h2></div><a class="contact-link" href="mailto:hallo@slimstart.example">hallo@slimstart.example <span aria-hidden="true">↗</span></a></section>
   </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">S</span><span>slimstart<span class="brand-dot">.</span></span></a><span>Een beetje meer overzicht voor school.</span><div class="footer-links"><a href="#hoe-werkt-het">Zo werkt het</a><a href="#tips">Tips</a><a href="#contact">Contact</a></div><span class="copyright">© <span id="year">2026</span> SlimStart</span></footer>
+  <footer class="site-footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">S</span><span>slimstart<span class="brand-dot">.</span></span></a><span>Een beetje meer overzicht voor school.</span><div class="footer-links"><a href="#hoe-werkt-het">Zo werkt het</a><a href="#tips">Tips</a><a href="leren.html">Leren</a><a href="#contact">Contact</a></div><span class="copyright">© <span id="year">2026</span> SlimStart</span></footer>
 </body>
 </html>
 
