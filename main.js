@@ -18,6 +18,30 @@ navigation.querySelectorAll('a').forEach((link) => {
 
 document.querySelector('#year').textContent = new Date().getFullYear();
 
+function showDailyTip() {
+  const dailyTip = document.querySelector('#daily-tip');
+  const tipCards = Array.from(document.querySelectorAll('.learning-card'));
+  if (!dailyTip || tipCards.length === 0) return;
+
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const firstTipDay = Date.UTC(2026, 0, 1);
+  const daysSinceStart = Math.floor((today - firstTipDay) / 86400000);
+  const tipIndex = ((daysSinceStart % tipCards.length) + tipCards.length) % tipCards.length;
+  const tip = tipCards[tipIndex];
+
+  document.querySelector('#daily-tip-title').textContent = tip.querySelector('h3').textContent;
+  document.querySelector('#daily-tip-description').textContent = tip.querySelector(':scope > p').textContent;
+  document.querySelector('#daily-tip-example').textContent = tip.querySelector('.tip-example p').textContent;
+  document.querySelector('#daily-tip-date').textContent = now.toLocaleDateString('nl-NL', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+}
+
+showDailyTip();
+
 const taskForm = document.querySelector('#task-form');
 const taskList = document.querySelector('#task-list');
 const emptyState = document.querySelector('#empty-state');
@@ -31,7 +55,7 @@ const reminderTimers = new Map();
 
 function readTasks() {
   try {
-    const saved = JSON.parse(localStorage.getItem(schoolStorageKey) || '[]');
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
