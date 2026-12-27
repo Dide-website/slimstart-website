@@ -17,6 +17,8 @@ const library = window.SLIMSTART_LEARNING;
 const levelSelect = document.querySelector('#level-select');
 const classSelect = document.querySelector('#class-select');
 const subjectSelect = document.querySelector('#subject-select');
+const methodSelect = document.querySelector('#method-select');
+const topicSelect = document.querySelector('#topic-select');
 const lessonTitle = document.querySelector('#lesson-title');
 const lessonKicker = document.querySelector('#lesson-kicker');
 const lessonCount = document.querySelector('#lesson-count');
@@ -36,20 +38,50 @@ function addOptions(select, options) {
 function updateClasses() {
   const level = library.levels.find((item) => item.id === levelSelect.value);
   addOptions(classSelect, Array.from({ length: level.maxClass }, (_, index) => ({ id: String(index + 1), name: `Klas ${index + 1}` })));
+  updateMethods();
+}
+
+function updateMethods() {
+  const methods = window.SLIMSTART_METHODS[subjectSelect.value] || ['Eigen methode'];
+  addOptions(methodSelect, methods.map((name, index) => ({ id: String(index), name })));
+  const saved = readPreferences();
+  if (saved.subject === subjectSelect.value && methods.includes(saved.method)) methodSelect.value = String(methods.indexOf(saved.method));
+  updateTopics();
+}
+
+function updateTopics() {
+  const subject = library.subjects.find((item) => item.id === subjectSelect.value);
+  addOptions(topicSelect, subject.units.map((item, index) => ({ id: String(index), name: `${index + 1}. ${item.title}` })));
+  const saved = readPreferences();
+  if (saved.subject === subjectSelect.value && Number(saved.topic) < subject.units.length) topicSelect.value = saved.topic;
   renderLesson();
+}
+
+function readPreferences() {
+  try { return JSON.parse(localStorage.getItem('slimstart-study-route') || '{}'); } catch { return {}; }
+}
+
+function savePreferences() {
+  localStorage.setItem('slimstart-study-route', JSON.stringify({
+    level: levelSelect.value,
+    schoolClass: classSelect.value,
+    subject: subjectSelect.value,
+    method: methodSelect.options[methodSelect.selectedIndex]?.textContent,
+    topic: topicSelect.value
+  }));
 }
 
 function renderLesson() {
   const level = library.levels.find((item) => item.id === levelSelect.value);
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
   const schoolClass = Number(classSelect.value);
-  const unitIndex = Math.min(schoolClass - 1, subject.units.length - 1);
+  const unitIndex = Number(topicSelect.value || 0);
   unit = subject.units[unitIndex];
   wordIndex = 0;
   quizIndex = 0;
-  lessonKicker.textContent = `${level.name} · klas ${schoolClass} · ${subject.name}`;
+  lessonKicker.textContent = `${level.name} · klas ${schoolClass} · ${subject.name} · ${methodSelect.options[methodSelect.selectedIndex]?.textContent || ''}`;
   lessonTitle.textContent = unit.title;
-  lessonCount.textContent = `${unitIndex + 1} van ${subject.units.length} lessen`;
+  lessonCount.textContent = `Onderwerp ${unitIndex + 1} van ${subject.units.length}`;
   document.querySelector('#reading-text').textContent = unit.text;
   document.querySelector('#reading-question').textContent = unit.question;
   document.querySelector('#reading-answer').textContent = unit.answer;
@@ -95,9 +127,19 @@ function showQuestion() {
 
 addOptions(levelSelect, library.levels);
 addOptions(subjectSelect, library.subjects);
-levelSelect.addEventListener('change', updateClasses);
-classSelect.addEventListener('change', renderLesson);
-subjectSelect.addEventListener('change', renderLesson);
+const savedRoute = readPreferences();
+if (savedRoute.level && library.levels.some((item) => item.id === savedRoute.level)) levelSelect.value = savedRoute.level;
+updateClasses();
+if (savedRoute.schoolClass && Number(savedRoute.schoolClass) <= Number(classSelect.options.length)) classSelect.value = savedRoute.schoolClass;
+if (savedRoute.subject && library.subjects.some((item) => item.id === savedRoute.subject)) subjectSelect.value = savedRoute.subject;
+updateMethods();
+if (savedRoute.topic && Number(savedRoute.topic) < topicSelect.options.length) topicSelect.value = savedRoute.topic;
+renderLesson();
+levelSelect.addEventListener('change', () => { updateClasses(); savePreferences(); });
+classSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
+subjectSelect.addEventListener('change', () => { updateMethods(); savePreferences(); });
+methodSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
+topicSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
 document.querySelector('#reveal-word').addEventListener('click', (event) => {
   const answer = document.querySelector('#word-answer');
   answer.hidden = !answer.hidden;
@@ -114,4 +156,3 @@ document.querySelectorAll('.lesson-tab').forEach((tab) => tab.addEventListener('
   document.querySelectorAll('.lesson-tab').forEach((item) => { item.classList.toggle('is-active', item === tab); item.setAttribute('aria-selected', String(item === tab)); });
   document.querySelectorAll('.lesson-panel').forEach((panel) => { panel.hidden = panel.id !== `panel-${tab.dataset.panel}`; });
 }));
-updateClasses();
