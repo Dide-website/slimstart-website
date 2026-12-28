@@ -23,6 +23,7 @@ const sectionSelect = document.querySelector('#section-select');
 const lessonTitle = document.querySelector('#lesson-title');
 const lessonKicker = document.querySelector('#lesson-kicker');
 const lessonCount = document.querySelector('#lesson-count');
+const lessonLevelNote = document.querySelector('#lesson-level-note');
 let unit;
 let wordIndex = 0;
 let quizIndex = 0;
@@ -54,7 +55,11 @@ function updateMethods() {
 
 function updateChapters() {
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
-  addOptions(chapterSelect, subject.units.map((item, index) => ({ id: String(index), name: `Hoofdstuk ${index + 1} · ${item.title}` })));
+  const grade = Number(classSelect.value || 1);
+  const gradeIndex = Math.min(grade - 1, subject.units.length - 1);
+  const availableUnits = [{ index: gradeIndex, unit: subject.units[gradeIndex] }];
+  if (subject.units.length > 6 && grade === 6) availableUnits.push({ index: 6, unit: subject.units[6] });
+  addOptions(chapterSelect, availableUnits.map(({ index, unit: chapter }) => ({ id: String(index), name: `Hoofdstuk ${grade}.${index === 6 ? '2' : '1'} · ${chapter.title}` })));
   addOptions(sectionSelect, [
     { id: 'words', name: 'Begrippenlijst' },
     { id: 'reading', name: 'Uitleg en opdracht' },
@@ -62,8 +67,9 @@ function updateChapters() {
     { id: 'practice', name: 'Zelf oefenen' }
   ]);
   const saved = readPreferences();
-  if (saved.subject === subjectSelect.value && Number(saved.chapter) < subject.units.length) chapterSelect.value = saved.chapter;
-  if (saved.subject === subjectSelect.value && ['words', 'reading', 'quiz', 'practice'].includes(saved.section)) sectionSelect.value = saved.section;
+  const sameRoute = saved.subject === subjectSelect.value && saved.level === levelSelect.value && saved.schoolClass === classSelect.value;
+  if (sameRoute && availableUnits.some(({ index }) => String(index) === saved.chapter)) chapterSelect.value = saved.chapter;
+  if (sameRoute && ['words', 'reading', 'quiz', 'practice'].includes(saved.section)) sectionSelect.value = saved.section;
   renderLesson();
 }
 
@@ -86,15 +92,25 @@ function renderLesson() {
   const level = library.levels.find((item) => item.id === levelSelect.value);
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
   const schoolClass = Number(classSelect.value);
-  const unitIndex = Number(chapterSelect.value || 0);
+  const unitIndex = Number(chapterSelect.value || Math.min(Number(classSelect.value) - 1, subject.units.length - 1));
   unit = subject.units[unitIndex];
+  if (!unit) return;
   wordIndex = 0;
   quizIndex = 0;
   exerciseIndex = 0;
   exerciseCorrect = 0;
   lessonKicker.textContent = `${level.name} · klas ${schoolClass} · ${subject.name} · ${methodSelect.options[methodSelect.selectedIndex]?.textContent || ''}`;
   lessonTitle.textContent = unit.title;
-  lessonCount.textContent = `SlimStart-onderwerp ${unitIndex + 1} van ${subject.units.length}`;
+  lessonCount.textContent = `Klas ${schoolClass} · les ${unitIndex + 1}`;
+  const levelNotes = {
+    'vmbo-basis': 'Je krijgt korte uitleg en oefent stap voor stap.',
+    'vmbo-kader': 'Je oefent de kern en past die toe in een voorbeeld.',
+    'vmbo-gemengd': 'Je oefent de kern en legt verbanden tussen begrippen.',
+    'vmbo-theoretisch': 'Je oefent met uitleg, verbanden en toepassingen.',
+    havo: 'Je oefent met toepassen en uitleggen waarom iets zo werkt.',
+    vwo: 'Je oefent met toepassen, verbanden en zelfstandig redeneren.'
+  };
+  lessonLevelNote.textContent = levelNotes[level.id];
   document.querySelector('#reading-text').textContent = unit.text;
   document.querySelector('#reading-question').textContent = unit.question;
   document.querySelector('#reading-answer').textContent = unit.answer;
@@ -186,11 +202,9 @@ updateClasses();
 if (savedRoute.schoolClass && Number(savedRoute.schoolClass) <= Number(classSelect.options.length)) classSelect.value = savedRoute.schoolClass;
 if (savedRoute.subject && library.subjects.some((item) => item.id === savedRoute.subject)) subjectSelect.value = savedRoute.subject;
 updateMethods();
-if (savedRoute.chapter && Number(savedRoute.chapter) < chapterSelect.options.length) chapterSelect.value = savedRoute.chapter;
-if (savedRoute.section && ['words', 'reading', 'quiz', 'practice'].includes(savedRoute.section)) sectionSelect.value = savedRoute.section;
 renderLesson();
 levelSelect.addEventListener('change', () => { updateClasses(); savePreferences(); });
-classSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
+classSelect.addEventListener('change', () => { updateChapters(); savePreferences(); });
 subjectSelect.addEventListener('change', () => { updateMethods(); savePreferences(); });
 methodSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
 chapterSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
