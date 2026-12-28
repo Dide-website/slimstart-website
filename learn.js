@@ -26,6 +26,8 @@ const lessonCount = document.querySelector('#lesson-count');
 let unit;
 let wordIndex = 0;
 let quizIndex = 0;
+let exerciseIndex = 0;
+let exerciseCorrect = 0;
 
 function addOptions(select, options) {
   select.replaceChildren(...options.map((option) => {
@@ -57,11 +59,11 @@ function updateChapters() {
     { id: 'words', name: 'Begrippenlijst' },
     { id: 'reading', name: 'Uitleg en opdracht' },
     { id: 'quiz', name: 'Oefentoets' },
-    { id: 'book', name: 'Opdracht uit mijn boek' }
+    { id: 'practice', name: 'Zelf oefenen' }
   ]);
   const saved = readPreferences();
   if (saved.subject === subjectSelect.value && Number(saved.chapter) < subject.units.length) chapterSelect.value = saved.chapter;
-  if (saved.subject === subjectSelect.value && ['words', 'reading', 'quiz', 'book'].includes(saved.section)) sectionSelect.value = saved.section;
+  if (saved.subject === subjectSelect.value && ['words', 'reading', 'quiz', 'practice'].includes(saved.section)) sectionSelect.value = saved.section;
   renderLesson();
 }
 
@@ -88,6 +90,8 @@ function renderLesson() {
   unit = subject.units[unitIndex];
   wordIndex = 0;
   quizIndex = 0;
+  exerciseIndex = 0;
+  exerciseCorrect = 0;
   lessonKicker.textContent = `${level.name} · klas ${schoolClass} · ${subject.name} · ${methodSelect.options[methodSelect.selectedIndex]?.textContent || ''}`;
   lessonTitle.textContent = unit.title;
   lessonCount.textContent = `SlimStart-onderwerp ${unitIndex + 1} van ${subject.units.length}`;
@@ -98,7 +102,7 @@ function renderLesson() {
   document.querySelector('#reveal-reading').textContent = 'Toon voorbeeldantwoord';
   showWord();
   showQuestion();
-  loadBookTask();
+  showExercise();
   activatePanel(sectionSelect.value || 'words');
 }
 
@@ -109,20 +113,6 @@ function activatePanel(panelName) {
     tab.setAttribute('aria-selected', String(active));
   });
   document.querySelectorAll('.lesson-panel').forEach((panel) => { panel.hidden = panel.id !== `panel-${panelName}`; });
-}
-
-function bookTaskKey() {
-  return ['slimstart-book-task', levelSelect.value, classSelect.value, subjectSelect.value, methodSelect.value, chapterSelect.value].join(':');
-}
-
-function loadBookTask() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(bookTaskKey()) || '{}'); } catch { saved = {}; }
-  document.querySelector('#book-page').value = saved.page || '';
-  document.querySelector('#book-number').value = saved.number || '';
-  document.querySelector('#book-prompt').value = saved.prompt || '';
-  document.querySelector('#book-answer').value = saved.answer || '';
-  document.querySelector('#book-task-status').textContent = saved.savedAt ? 'Je antwoord is op dit apparaat bewaard.' : '';
 }
 
 function showWord() {
@@ -159,6 +149,35 @@ function showQuestion() {
   document.querySelector('#next-question').hidden = true;
 }
 
+function showExercise() {
+  const prompt = document.querySelector('#exercise-prompt');
+  const form = document.querySelector('#exercise-form');
+  const summary = document.querySelector('#exercise-summary');
+  const nextButton = document.querySelector('#next-exercise');
+  const feedback = document.querySelector('#exercise-feedback');
+  const input = document.querySelector('#exercise-answer');
+  summary.hidden = true;
+  form.hidden = false;
+  nextButton.hidden = true;
+  feedback.textContent = '';
+  input.disabled = false;
+  input.value = '';
+  if (exerciseIndex >= unit.terms.length) {
+    form.hidden = true;
+    summary.hidden = false;
+    document.querySelector('#exercise-progress').textContent = 'Oefening afgerond';
+    document.querySelector('#exercise-result').textContent = `Je had ${exerciseCorrect} van de ${unit.terms.length} antwoorden goed.`;
+    return;
+  }
+  const term = unit.terms[exerciseIndex];
+  document.querySelector('#exercise-progress').textContent = `Opdracht ${exerciseIndex + 1} van ${unit.terms.length}`;
+  prompt.textContent = `Wat betekent “${term[0]}”?`;
+}
+
+function normalizeAnswer(value) {
+  return value.trim().toLocaleLowerCase('nl').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ');
+}
+
 addOptions(levelSelect, library.levels);
 addOptions(subjectSelect, library.subjects);
 const savedRoute = readPreferences();
@@ -168,7 +187,7 @@ if (savedRoute.schoolClass && Number(savedRoute.schoolClass) <= Number(classSele
 if (savedRoute.subject && library.subjects.some((item) => item.id === savedRoute.subject)) subjectSelect.value = savedRoute.subject;
 updateMethods();
 if (savedRoute.chapter && Number(savedRoute.chapter) < chapterSelect.options.length) chapterSelect.value = savedRoute.chapter;
-if (savedRoute.section && ['words', 'reading', 'quiz', 'book'].includes(savedRoute.section)) sectionSelect.value = savedRoute.section;
+if (savedRoute.section && ['words', 'reading', 'quiz', 'practice'].includes(savedRoute.section)) sectionSelect.value = savedRoute.section;
 renderLesson();
 levelSelect.addEventListener('change', () => { updateClasses(); savePreferences(); });
 classSelect.addEventListener('change', () => { renderLesson(); savePreferences(); });
@@ -188,17 +207,17 @@ document.querySelector('#reveal-reading').addEventListener('click', (event) => {
   event.currentTarget.textContent = answer.hidden ? 'Toon voorbeeldantwoord' : 'Verberg voorbeeldantwoord';
 });
 document.querySelector('#next-question').addEventListener('click', () => { quizIndex += 1; showQuestion(); });
-document.querySelector('#save-book-task').addEventListener('click', () => {
-  const task = {
-    page: document.querySelector('#book-page').value.trim(),
-    number: document.querySelector('#book-number').value.trim(),
-    prompt: document.querySelector('#book-prompt').value.trim(),
-    answer: document.querySelector('#book-answer').value.trim(),
-    savedAt: new Date().toISOString()
-  };
-  localStorage.setItem(bookTaskKey(), JSON.stringify(task));
-  document.querySelector('#book-task-status').textContent = 'Bewaard op dit apparaat.';
+document.querySelector('#exercise-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const term = unit.terms[exerciseIndex];
+  const isCorrect = normalizeAnswer(document.querySelector('#exercise-answer').value) === normalizeAnswer(term[1]);
+  if (isCorrect) exerciseCorrect += 1;
+  document.querySelector('#exercise-answer').disabled = true;
+  document.querySelector('#exercise-feedback').textContent = isCorrect ? 'Goed gedaan, dat klopt!' : `Het voorbeeldantwoord is: ${term[1]}`;
+  document.querySelector('#next-exercise').hidden = false;
 });
+document.querySelector('#next-exercise').addEventListener('click', () => { exerciseIndex += 1; showExercise(); });
+document.querySelector('#restart-exercises').addEventListener('click', () => { exerciseIndex = 0; exerciseCorrect = 0; showExercise(); });
 document.querySelectorAll('.lesson-tab').forEach((tab) => tab.addEventListener('click', () => {
   sectionSelect.value = tab.dataset.panel;
   activatePanel(tab.dataset.panel);
