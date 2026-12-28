@@ -9,7 +9,7 @@ Open `index.html` rechtstreeks in een moderne browser. Voor lokaal serveren kan 
 ## Structuur
 
 - `index.html` — semantische pagina-inhoud
-- `leren.html` — leerpagina met negen vakken, methodekeuze, eigen onderwerpen en een lokaal bewaarde boekopdracht
+- `leren.html` — leerpagina met negen vakken, methodekeuze, eigen hoofdstukken, woordjes en oefenvragen
 - `styles.css` — ontwerp, responsive layouts en toegankelijkheidsinstellingen
 - `main.js` — planner, dagelijkse tip en mobiele navigatie
 - `learn.js` — bediening van niveau-, klas-, vak-, methode-, hoofdstuk- en oefenvormkeuze
