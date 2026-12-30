@@ -25,6 +25,7 @@ const lessonKicker = document.querySelector('#lesson-kicker');
 const lessonCount = document.querySelector('#lesson-count');
 const lessonLevelNote = document.querySelector('#lesson-level-note');
 let unit;
+let availableChapters = [];
 let wordIndex = 0;
 let quizIndex = 0;
 let exerciseIndex = 0;
@@ -61,7 +62,26 @@ function updateChapters() {
     const index = (firstIndex + offset) % subject.units.length;
     return { index, unit: subject.units[index], order: offset + 1 };
   });
-  addOptions(chapterSelect, availableUnits.map(({ index, unit: chapter, order }) => ({ id: String(index), name: `Hoofdstuk ${grade}.${order} · ${chapter.title}` })));
+  availableChapters = availableUnits.map(({ index, unit: chapter, order }) => ({
+    id: `lesson-${index}`,
+    unit: chapter,
+    name: `Hoofdstuk ${grade}.${order} · ${chapter.title}`
+  }));
+  const firstChapter = availableUnits[0].unit;
+  firstChapter.terms.forEach((term, termIndex) => {
+    availableChapters.push({
+      id: `term-${firstIndex}-${termIndex}`,
+      name: `Hoofdstuk ${grade}.${termIndex + 4} · ${term[0]}`,
+      unit: {
+        title: term[0],
+        text: firstChapter.text,
+        terms: [term],
+        question: `Wat betekent “${term[0]}”?`,
+        answer: term[1]
+      }
+    });
+  });
+  addOptions(chapterSelect, availableChapters.map(({ id, name }) => ({ id, name })));
   addOptions(sectionSelect, [
     { id: 'words', name: 'Begrippenlijst' },
     { id: 'reading', name: 'Uitleg en opdracht' },
@@ -70,7 +90,7 @@ function updateChapters() {
   ]);
   const saved = readPreferences();
   const sameRoute = saved.subject === subjectSelect.value && saved.level === levelSelect.value && saved.schoolClass === classSelect.value;
-  if (sameRoute && availableUnits.some(({ index }) => String(index) === saved.chapter)) chapterSelect.value = saved.chapter;
+  if (sameRoute && availableChapters.some((chapter) => chapter.id === saved.chapter)) chapterSelect.value = saved.chapter;
   if (sameRoute && ['words', 'reading', 'quiz', 'practice'].includes(saved.section)) sectionSelect.value = saved.section;
   renderLesson();
 }
@@ -94,8 +114,8 @@ function renderLesson() {
   const level = library.levels.find((item) => item.id === levelSelect.value);
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
   const schoolClass = Number(classSelect.value);
-  const unitIndex = Number(chapterSelect.value || Math.min(Number(classSelect.value) - 1, subject.units.length - 1));
-  unit = subject.units[unitIndex];
+  const selectedChapter = availableChapters.find((chapter) => chapter.id === chapterSelect.value) || availableChapters[0];
+  unit = selectedChapter?.unit;
   if (!unit) return;
   wordIndex = 0;
   quizIndex = 0;
