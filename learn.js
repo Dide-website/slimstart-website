@@ -56,10 +56,12 @@ function updateMethods() {
 function updateChapters() {
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
   const grade = Number(classSelect.value || 1);
-  const gradeIndex = Math.min(grade - 1, subject.units.length - 1);
-  const availableUnits = [{ index: gradeIndex, unit: subject.units[gradeIndex] }];
-  if (subject.units.length > 6 && grade === 6) availableUnits.push({ index: 6, unit: subject.units[6] });
-  addOptions(chapterSelect, availableUnits.map(({ index, unit: chapter }) => ({ id: String(index), name: `Hoofdstuk ${grade}.${index === 6 ? '2' : '1'} · ${chapter.title}` })));
+  const firstIndex = (grade - 1) % subject.units.length;
+  const availableUnits = Array.from({ length: Math.min(3, subject.units.length) }, (_, offset) => {
+    const index = (firstIndex + offset) % subject.units.length;
+    return { index, unit: subject.units[index], order: offset + 1 };
+  });
+  addOptions(chapterSelect, availableUnits.map(({ index, unit: chapter, order }) => ({ id: String(index), name: `Hoofdstuk ${grade}.${order} · ${chapter.title}` })));
   addOptions(sectionSelect, [
     { id: 'words', name: 'Begrippenlijst' },
     { id: 'reading', name: 'Uitleg en opdracht' },
@@ -101,7 +103,7 @@ function renderLesson() {
   exerciseCorrect = 0;
   lessonKicker.textContent = `${level.name} · klas ${schoolClass} · ${subject.name} · ${methodSelect.options[methodSelect.selectedIndex]?.textContent || ''}`;
   lessonTitle.textContent = unit.title;
-  lessonCount.textContent = `Klas ${schoolClass} · les ${unitIndex + 1}`;
+  lessonCount.textContent = `Klas ${schoolClass} · hoofdstuk ${chapterSelect.selectedIndex + 1} van ${chapterSelect.options.length}`;
   const levelNotes = {
     'vmbo-basis': 'Je krijgt korte uitleg en oefent stap voor stap.',
     'vmbo-kader': 'Je oefent de kern en past die toe in een voorbeeld.',
