@@ -58,9 +58,21 @@ function updateChapters() {
   const subject = library.subjects.find((item) => item.id === subjectSelect.value);
   const grade = Number(classSelect.value || 1);
   const firstIndex = (grade - 1) % subject.units.length;
+  const withExtraTerms = (index) => {
+    const original = subject.units[index];
+    const extra = window.SLIMSTART_EXTRA_TERMS?.[subject.id]?.[index] || [];
+    const seen = new Set(original.terms.map(([word]) => word.toLocaleLowerCase('nl')));
+    const terms = [...original.terms, ...extra.filter(([word]) => {
+      const key = word.toLocaleLowerCase('nl');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })];
+    return { ...original, terms };
+  };
   const availableUnits = Array.from({ length: Math.min(3, subject.units.length) }, (_, offset) => {
     const index = (firstIndex + offset) % subject.units.length;
-    return { index, unit: subject.units[index], order: offset + 1 };
+    return { index, unit: withExtraTerms(index), order: offset + 1 };
   });
   availableChapters = availableUnits.map(({ index, unit: chapter, order }) => ({
     id: `lesson-${index}`,
@@ -259,3 +271,4 @@ document.querySelectorAll('.lesson-tab').forEach((tab) => tab.addEventListener('
   activatePanel(tab.dataset.panel);
   savePreferences();
 }));
+
